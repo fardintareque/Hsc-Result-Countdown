@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HSC Result Countdown</title>
+    <style>
+        :root {
+            --bg-color-dark: #1e1e2f;
+            --text-color-dark: #f5f5f5;
+            --box-bg-dark: #2c2c3e;
+            --label-color-dark: #bbbbbb;
+            --progress-bg-dark: #444;
+            --progress-fill-dark: #4caf50;
+
+            --bg-color-light: #f5f5f5;
+            --text-color-light: #333;
+            --box-bg-light: #fff;
+            --label-color-light: #555;
+            --progress-bg-light: #ddd;
+            --progress-fill-light: #4caf50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color-dark);
+            color: var(--text-color-dark);
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        #info {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            color: var(--label-color-dark);
+        }
+
+        #countdown {
+            display: flex;
+            gap: 20px;
+            font-size: 3em;
+            font-weight: 600;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: var(--box-bg-dark);
+            padding: 20px 30px;
+            border-radius: 10px;
+            min-width: 80px;
+            transition: all 0.3s ease;
+        }
+
+        .label {
+            font-size: 0.6em;
+            color: var(--label-color-dark);
+            margin-top: 5px;
+        }
+
+        #progressContainer {
+            width: 60%;
+            height: 15px;
+            background-color: var(--progress-bg-dark);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 40px;
+            transition: all 0.3s ease;
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--progress-fill-dark);
+            transition: width 1s linear;
+        }
+
+        #toggleButton {
+            margin-top: 30px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #4caf50;
+            color: #fff;
+            font-size: 1em;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: var(--label-color-dark);
+        }
+
+        @media(max-width: 600px) {
+            #countdown {
+                flex-direction: column;
+                gap: 15px;
+                font-size: 2em;
+            }
+            .time-box {
+                padding: 15px 20px;
+            }
+            #progressContainer {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>HSC Result Countdown</h1>
+    <div id="info">HSC Result will be published at 10:00 AM. Remaining time:</div>
+
+    <div id="countdown">
+        <div class="time-box">
+            <div id="hours">0</div>
+            <div class="label">Hours</div>
+        </div>
+        <div class="time-box">
+            <div id="minutes">0</div>
+            <div class="label">Minutes</div>
+        </div>
+        <div class="time-box">
+            <div id="seconds">0</div>
+            <div class="label">Seconds</div>
+        </div>
+    </div>
+
+    <div id="progressContainer">
+        <div id="progressBar"></div>
+    </div>
+
+    <button id="toggleButton">Toggle Light/Dark Mode</button>
+
+    <footer>Made by Fardin 😁</footer>
+
+    <script>
+        const targetDate = new Date("October 16, 2025 10:00:00 GMT+0600");
+        const startDate = new Date();
+
+        function updateCountdown() {
+            const now = new Date();
+            let diff = targetDate - now;
+
+            if (diff <= 0) {
+                document.getElementById("hours").innerText = "0";
+                document.getElementById("minutes").innerText = "0";
+                document.getElementById("seconds").innerText = "0";
+                document.getElementById("progressBar").style.width = "100%";
+                document.getElementById("info").innerText = "🎉 HSC Result Published! 🎉";
+                clearInterval(timerInterval);
+                return;
+            }
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById("hours").innerText = hours;
+            document.getElementById("minutes").innerText = minutes;
+            document.getElementById("seconds").innerText = seconds;
+
+            const totalDuration = targetDate - startDate;
+            const elapsed = now - startDate;
+            const progressPercent = Math.min((elapsed / totalDuration) * 100, 100);
+            document.getElementById("progressBar").style.width = progressPercent + "%";
+        }
+
+        const timerInterval = setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        const toggleButton = document.getElementById("toggleButton");
+        let isDark = true;
+        toggleButton.addEventListener("click", () => {
+            if (isDark) {
+                document.body.style.backgroundColor = "var(--bg-color-light)";
+                document.body.style.color = "var(--text-color-light)";
+                document.querySelectorAll(".time-box").forEach(box => {
+                    box.style.backgroundColor = "var(--box-bg-light)";
+                    box.querySelector(".label").style.color = "var(--label-color-light)";
+                });
+                document.getElementById("progressContainer").style.backgroundColor = "var(--progress-bg-light)";
+                document.getElementById("progressBar").style.backgroundColor = "var(--progress-fill-light)";
+                document.getElementById("info").style.color = "var(--label-color-light)";
+            } else {
+                document.body.style.backgroundColor = "var(--bg-color-dark)";
+                document.body.style.color = "var(--text-color-dark)";
+                document.querySelectorAll(".time-box").forEach(box => {
+                    box.style.backgroundColor = "var(--box-bg-dark)";
+                    box.querySelector(".label").style.color = "var(--label-color-dark)";
+                });
+                document.getElementById("progressContainer").style.backgroundColor = "var(--progress-bg-dark)";
+                document.getElementById("progressBar").style.backgroundColor = "var(--progress-fill-dark)";
+                document.getElementById("info").style.color = "var(--label-color-dark)";
+            }
+            isDark = !isDark;
+        });
+    </script>
+</body>
+</html>      isDark = !isDark;
+        });
+    </script>
+</body>
+</html>
